@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier CV — Luxury AI Resume Maker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0A0A0A;
+      color: #ffffff;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(161, 161, 170, 0.6); }
+
+    /* Print Styles for Exact A4 PDF Export */
+    @media print {
+      body * { visibility: hidden; }
+      #resume-print-area, #resume-print-area * { visibility: visible; }
+      #resume-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      @page { size: A4; margin: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-white selection:text-black">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-white text-black px-4 py-2.5 rounded-full text-xs font-medium shadow-2xl hidden items-center gap-2 border border-neutral-200 transition-all">
+    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+    <span id="toast-msg">Saved</span>
+  </div>
+
+  <!-- HEADER / NAVIGATION -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0A0A0A]/80 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 group">
+        <div class="w-7 h-7 rounded-md bg-white text-black flex items-center justify-center font-bold text-xs tracking-tighter group-hover:scale-105 transition-transform">
+          AC
+        </div>
+        <span class="font-semibold tracking-[0.14em] text-sm uppercase">Atelier CV</span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1 bg-white/5 border border-white/10 rounded-full p-1">
+        <button data-nav="home" onclick="switchTab('home')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium bg-white text-black transition-all">Home</button>
+        <button data-nav="templates" onclick="switchTab('templates')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium text-neutral-400 hover:text-white transition-all">Templates</button>
+        <button data-nav="builder" onclick="switchTab('builder')" class="nav-btn px-4 py-1.5 rounded-full text-xs font-medium text-neutral-400 hover:text-white transition-all">Resume Builder</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openAutoModal()" class="text-xs bg-white/10 hover:bg-white/20 text-white font-medium px-3.5 py-2 rounded-full transition-colors flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto-Build
+        </button>
+        <button onclick="switchTab('builder')" class="text-xs bg-white text-black font-medium px-4 py-2 rounded-full hover:bg-neutral-200 transition-colors">
+          Open Builder
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1">
+
+    <!-- ================= VIEW: HOME / HERO ================= -->
+    <section id="view-home" class="relative overflow-hidden">
+      <div class="absolute inset-0 opacity-[0.07] pointer-events-none" style="background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px); background-size: 48px 48px;"></div>
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[380px] bg-white/[0.06] blur-[120px] rounded-full pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 lg:pt-28 lg:pb-32 relative">
+        <div class="grid lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 space-y-7">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] uppercase tracking-[0.18em] text-neutral-300">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Atelier Edition 2026
+            </div>
+            <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-semibold tracking-tight leading-[1.06]">
+              Build Your Future. <span class="text-neutral-500">One Resume at a Time.</span>
+            </h1>
+            <p class="text-base sm:text-lg text-neutral-400 max-w-xl leading-relaxed font-light">
+              Create professional, ATS-friendly resumes in minutes. Includes 8 luxury templates, PC/Mobile preview modes, auto-fill generator, and exact A4 PDF export.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button onclick="switchTab('builder')" class="px-7 py-3.5 rounded-full bg-white text-black font-medium text-sm hover:bg-neutral-200 transition-all flex items-center gap-2 shadow-[0_0_30px_rgba(255,255,255,0.18)]">
+                Create My Resume <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <button onclick="switchTab('templates')" class="px-7 py-3.5 rounded-full border border-white/20 text-white font-medium text-sm hover:bg-white/10 transition-all">
+                Explore Templates
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-6 pt-8 border-t border-white/10 max-w-md">
+              <div><div class="text-2xl font-semibold">08</div><div class="text-[11px] uppercase tracking-wider text-neutral-500 mt-0.5">Templates</div></div>
+              <div><div class="text-2xl font-semibold">100%</div><div class="text-[11px] uppercase tracking-wider text-neutral-500 mt-0.5">ATS Friendly</div></div>
+              <div><div class="text-2xl font-semibold">A4</div><div class="text-[11px] uppercase tracking-wider text-neutral-500 mt-0.5">PDF Export</div></div>
+            </div>
+          </div>
+
+          <!-- Animated Mini Preview -->
+          <div class="lg:col-span-6">
+            <div class="rounded-2xl border border-white/10 bg-neutral-900/50 backdrop-blur-xl p-5 shadow-2xl">
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                <div class="flex gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-neutral-700"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-neutral-700"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-neutral-700"></span>
+                </div>
+                <span class="text-[11px] uppercase tracking-widest text-neutral-400">Live A4 Preview</span>
+              </div>
+              <div class="overflow-hidden rounded-lg max-h-[460px] border border-white/10 bg-white">
+                <div id="hero-preview-clone" class="origin-top scale-[0.58] -mb-[420px] pointer-events-none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: TEMPLATES ================= -->
+    <section id="view-templates" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-tight">Curated Templates</h2>
+          <p class="text-neutral-400 mt-2 text-sm sm:text-base max-w-xl">
+            Click any template to apply it instantly inside the live Resume Builder.
+          </p>
+        </div>
+        <button onclick="switchTab('builder')" class="self-start md:self-auto px-5 py-2.5 rounded-full bg-white text-black text-xs font-medium hover:bg-neutral-200 transition-colors">
+          Open Live Builder
+        </button>
+      </div>
+      <div id="templates-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- ================= VIEW: RESUME BUILDER ================= -->
+    <section id="view-builder" class="hidden bg-[#F4F4F5] text-neutral-900 min-h-[calc(100vh-4rem)] flex flex-col">
+      <!-- Toolbar -->
+      <div class="bg-white border-b border-neutral-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-16 z-30">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 text-sm font-semibold">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-neutral-500"></i>
+            Dynamic Resume Editor
+          </div>
+          <span class="hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600">
+            <i data-lucide="save" class="w-3 h-3"></i> Saved locally
+          </span>
+        </div>
+
+        <!-- Mobile Editor/Preview Toggle -->
+        <div class="flex md:hidden bg-neutral-100 p-1 rounded-lg">
+          <button onclick="setMobileView('editor')" id="mob-btn-editor" class="px-3 py-1 rounded-md text-xs font-medium bg-white shadow-sm">Editor</button>
+          <button onclick="setMobileView('preview')" id="mob-btn-preview" class="px-3 py-1 rounded-md text-xs font-medium text-neutral-500">Preview</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openAutoModal()" class="px-3.5 py-2 rounded-lg bg-gradient-to-r from-neutral-900 to-neutral-700 text-white text-xs font-medium hover:opacity-90 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto-Build
+          </button>
+
+          <!-- PC / Mobile Mode Toggle -->
+          <div class="hidden sm:flex items-center bg-neutral-100 p-1 rounded-lg border border-neutral-200">
+            <button onclick="setDeviceMode('pc')" id="dev-btn-pc" class="px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 bg-white text-black shadow-sm">
+              <i data-lucide="monitor" class="w-3.5 h-3.5"></i> PC
+            </button>
+            <button onclick="setDeviceMode('mobile')" id="dev-btn-mobile" class="px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-neutral-500">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mobile
+            </button>
+          </div>
+
+          <button onclick="resetData()" class="p-2 rounded-lg border border-neutral-200 text-neutral-600 hover:bg-neutral-100" title="Reset to default">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="exportPDF()" class="px-3.5 py-2 rounded-lg border border-neutral-200 text-neutral-800 text-xs font-medium hover:bg-neutral-100 flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print
+          </button>
+          <button onclick="exportPDF()" class="px-4 py-2 rounded-lg bg-black text-white text-xs font-medium hover:bg-neutral-800 flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Split Workspace -->
+      <div class="flex-1 grid md:grid-cols-12 max-w-[1600px] w-full mx-auto">
+        <!-- Left Editor Panel -->
+        <div id="builder-editor-col" class="md:col-span-5 border-r border-neutral-200 bg-white overflow-y-auto h-[calc(100vh-8rem)] p-4 sm:p-5 space-y-4">
+          <!-- Design Controls -->
+          <div class="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1 block">Template</label>
+                <select id="select-template" onchange="changeTemplate(this.value)" class="w-full text-xs bg-white border border-neutral-200 rounded-lg px-2.5 py-2"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1 block">Typography</label>
+                <select id="select-font" onchange="changeFont(this.value)" class="w-full text-xs bg-white border border-neutral-200 rounded-lg px-2.5 py-2">
+                  <option value="font-sans">Inter (Modern)</option>
+                  <option value="font-serif">Georgia (Editorial)</option>
+                  <option value="font-mono">JetBrains Mono (Tech)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1.5 block">Accent Color</label>
+              <div id="accent-swatches" class="flex items-center gap-2"></div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-neutral-500 px-1">Drag sections to reorder, toggle visibility, or click to edit.</p>
+          <div id="editor-sections" class="space-y-3 pb-10"></div>
+        </div>
+
+        <!-- Right Live Preview Panel -->
+        <div id="builder-preview-col" class="hidden md:flex md:col-span-7 bg-[#E4E4E7] overflow-y-auto h-[calc(100vh-8rem)] p-4 sm:p-8 justify-center">
+          <div id="preview-frame" class="w-full max-w-[794px] transition-all duration-300">
+            <div id="mobile-notch" class="hidden bg-neutral-900 py-1.5 justify-center">
+              <div class="w-16 h-1.5 rounded-full bg-neutral-700"></div>
+            </div>
+            <div id="preview-scroll-inner">
+              <div id="resume-print-area" class="bg-white text-neutral-900 shadow-2xl mx-auto overflow-hidden font-sans" style="width: 100%; max-width: 794px; min-height: 1123px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/10 bg-[#0A0A0A] py-10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-neutral-400">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded bg-white text-black flex items-center justify-center font-bold text-[10px]">AC</div>
+        <span class="uppercase tracking-[0.16em] font-semibold text-white">Atelier CV</span>
+      </div>
+      <div>© 2026 Atelier CV. All data stays locally in your browser.</div>
+    </div>
+  </footer>
+
+  <!-- AUTO-BUILD MODAL -->
+  <div id="auto-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-white/15 bg-[#111111] p-7 shadow-2xl text-white">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-lg font-semibold flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Auto-Build Your Resume
+        </h3>
+        <button onclick="closeAutoModal()" class="text-neutral-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-neutral-400 mb-5">Enter your basic details and choose a template—we will automatically generate your complete resume.</p>
+      <form onsubmit="handleAutoGenerate(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">Full Name *</label>
+            <input id="auto-name" type="text" required placeholder="Rahul Sharma" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">Target Job Role *</label>
+            <input id="auto-role" type="text" required placeholder="Frontend Developer" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">Email</label>
+            <input id="auto-email" type="email" placeholder="rahul@email.com" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">Phone</label>
+            <input id="auto-phone" type="text" placeholder="+91 98765 43210" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">City / Location</label>
+            <input id="auto-location" type="text" placeholder="New Delhi, India" class="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white" />
+          </div>
+          <div>
+            <label class="text-[11px] text-neutral-400 block mb-1">Experience Level</label>
+            <select id="auto-level" class="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white">
+              <option value="Fresher">Fresher / Student</option>
+              <option value="Mid" selected>Mid-Level (2–5 yrs)</option>
+              <option value="Senior">Senior / Lead (7+ yrs)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-neutral-400 block mb-1">Choose Template</label>
+          <select id="auto-template" class="w-full bg-[#1A1A1A] border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-white"></select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-full bg-white text-black font-medium text-sm hover:bg-neutral-200 transition-colors mt-2 flex items-center justify-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> Generate My Resume Automatically
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    const DEFAULT_DATA = {
+      personal: {
+        fullName: 'ALEX CHRISTIAN',
+        title: 'Senior Product Designer & Frontend Architect',
+        email: 'alex.christian@atelier.design',
+        phone: '+1 (415) 890-2341',
+        location: 'San Francisco, CA',
+        website: 'alexchristian.design',
+        photo: ''
+      },
+      summary: 'Design-obsessed Senior Product Designer & Frontend Architect with 8+ years of experience crafting minimalist, high-converting SaaS platforms and design systems.',
+      experience: [
+        { id: 'e1', role: 'Staff Product Designer', company: 'Linear Labs', location: 'San Francisco, CA', date: '2022 – Present', description: 'Spearheaded the redesign of the core workspace experience, improving task velocity by 38% across 250k+ weekly active teams.' },
+        { id: 'e2', role: 'Senior UI Engineer', company: 'Stripe', location: 'Remote', date: '2019 – 2022', description: 'Architected interactive checkout and billing dashboard components in React and TypeScript.' }
+      ],
+      education: [
+        { id: 'ed1', degree: 'M.S. in Human-Computer Interaction', school: 'Stanford University', location: 'Stanford, CA', date: '2015 – 2017' }
+      ],
+      skills: ['Design Systems', 'React & TypeScript', 'Tailwind CSS', 'Figma', 'Prototyping', 'Accessibility (WCAG)'],
+      projects: [
+        { id: 'p1', name: 'Meridian Design System', link: 'meridian.ui', description: 'An open-source monochrome component library with 12k+ GitHub stars.' }
+      ]
+    };
+
+    const TEMPLATES = [
+      { id: 'modern', name: 'Modern Professional', category: 'Popular' },
+      { id: 'minimal', name: 'Minimal Classic', category: 'ATS Ready' },
+      { id: 'executive', name: 'Executive', category: 'Leadership' },
+      { id: 'creative', name: 'Creative Designer', category: 'Portfolio' },
+      { id: 'corporate', name: 'Corporate', category: 'Finance & Law' },
+      { id: 'student', name: 'Student / Fresher', category: 'Early Career' },
+      { id: 'tech', name: 'Tech Developer', category: 'Engineering' },
+      { id: 'elegant', name: 'Elegant Professional', category: 'Luxury' }
+    ];
+
+    const ACCENTS = ['#0A0A0A', '#3F3F46', '#1E293B', '#1D4ED8', '#0F766E', '#7C2D12'];
+
+    const DEFAULT_SECTIONS = [
+      { id: 'personal', label: 'Personal Information', visible: true },
+      { id: 'summary', label: 'Professional Summary', visible: true },
+      { id: 'experience', label: 'Work Experience', visible: true },
+      { id: 'education', label: 'Education', visible: true },
+      { id: 'skills', label: 'Skills & Expertise', visible: true },
+      { id: 'projects', label: 'Projects', visible: true }
+    ];
+
+    let state = {
+      data: JSON.parse(localStorage.getItem('atelier_html_data')) || structuredClone(DEFAULT_DATA),
+      sections: JSON.parse(localStorage.getItem('atelier_html_sections')) || structuredClone(DEFAULT_SECTIONS),
+      templateId: 'modern',
+      accentColor: '#0A0A0A',
+      fontClass: 'font-sans',
+      expanded: 'personal',
+      dragIdx: null
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem('atelier_html_data', JSON.stringify(state.data));
+        localStorage.setItem('atelier_html_sections', JSON.stringify(state.sections));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2600);
+    }
+
+    function switchTab(tab) {
+      ['home', 'templates', 'builder'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-btn px-4 py-1.5 rounded-full text-xs font-medium transition-all ${active ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}`;
+      });
+      if (tab === 'templates') renderTemplatesGrid();
+      if (tab === 'builder') { renderEditor(); renderPreview(); }
+    }
+
+    function setMobileView(view) {
+      const ed = document.getElementById('builder-editor-col');
+      const pr = document.getElementById('builder-preview-col');
+      const be = document.getElementById('mob-btn-editor');
+      const bp = document.getElementById('mob-btn-preview');
+      if (view === 'editor') {
+        ed.classList.remove('hidden'); pr.classList.add('hidden'); pr.classList.remove('flex');
+        be.className = 'px-3 py-1 rounded-md text-xs font-medium bg-white shadow-sm';
+        bp.className = 'px-3 py-1 rounded-md text-xs font-medium text-neutral-500';
+      } else {
+        ed.classList.add('hidden'); pr.classList.remove('hidden'); pr.classList.add('flex');
+        bp.className = 'px-3 py-1 rounded-md text-xs font-medium bg-white shadow-sm';
+        be.className = 'px-3 py-1 rounded-md text-xs font-medium text-neutral-500';
+      }
+    }
+
+    function setDeviceMode(mode) {
+      const frame = document.getElementById('preview-frame');
+      const notch = document.getElementById('mobile-notch');
+      const inner = document.getElementById('preview-scroll-inner');
+      const bPc = document.getElementById('dev-btn-pc');
+      const bMob = document.getElementById('dev-btn-mobile');
+      if (mode === 'mobile') {
+        frame.className = 'w-full max-w-[390px] rounded-[2rem] border-[8px] border-neutral-900 bg-white shadow-2xl overflow-hidden my-auto transition-all duration-300';
+        notch.classList.remove('hidden'); notch.classList.add('flex');
+        inner.className = 'max-h-[720px] overflow-y-auto';
+        bMob.className = 'px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 bg-white text-black shadow-sm';
+        bPc.className = 'px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-neutral-500';
+      } else {
+        frame.className = 'w-full max-w-[794px] transition-all duration-300';
+        notch.classList.add('hidden'); notch.classList.remove('flex');
+        inner.className = '';
+        bPc.className = 'px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 bg-white text-black shadow-sm';
+        bMob.className = 'px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 text-neutral-500';
+      }
+    }
+
+    function changeTemplate(id) { state.templateId = id; renderPreview(); showToast('Template updated'); }
+    function changeFont(cls) { state.fontClass = cls; renderPreview(); }
+    function changeAccent(hex) { state.accentColor = hex; renderSwatches(); renderPreview(); }
+    function exportPDF() { showToast('Preparing A4 PDF...'); setTimeout(() => window.print(), 250); }
+    function resetData() {
+      state.data = structuredClone(DEFAULT_DATA);
+      state.sections = structuredClone(DEFAULT_SECTIONS);
+      saveState(); renderEditor(); renderPreview(); showToast('Reset to default');
+    }
+
+    function openAutoModal() {
+      const m = document.getElementById('auto-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAutoModal() {
+      const m = document.getElementById('auto-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function handleAutoGenerate(e) {
+      e.preventDefault();
+      const name = document.getElementById('auto-name').value.trim() || 'YOUR NAME';
+      const role = document.getElementById('auto-role').value.trim() || 'Software Engineer';
+      const email = document.getElementById('auto-email').value.trim() || `${name.toLowerCase().replace(/\s+/g, '.')}@email.com`;
+      const phone = document.getElementById('auto-phone').value.trim() || '+91 98765 43210';
+      const loc = document.getElementById('auto-location').value.trim() || 'New Delhi, India';
+      const level = document.getElementById('auto-level').value;
+      const tpl = document.getElementById('auto-template').value;
+
+      state.templateId = tpl;
+      document.getElementById('select-template').value = tpl;
+      state.data.personal = { ...state.data.personal, fullName: name.toUpperCase(), title: role, email, phone, location: loc };
+      state.data.summary = level === 'Fresher'
+        ? `Motivated ${role} graduate with a strong foundation in modern tools and collaborative problem-solving. Eager to deliver impact in a fast-paced environment.`
+        : `Results-driven ${role} with ${level === 'Senior' ? '7+ years' : '3+ years'} of experience delivering scalable products and measurable business outcomes.`;
+      state.data.experience = level === 'Fresher'
+        ? [{ id: 'e-' + Date.now(), role: role + ' Intern', company: 'Tech Innovations Lab', location: loc, date: '2025 – 2026', description: `Assisted senior team members in building core ${role.toLowerCase()} workflows and improving documentation.` }]
+        : [{ id: 'e-' + Date.now(), role: (level === 'Senior' ? 'Senior ' : '') + role, company: 'Horizon Digital', location: loc, date: '2023 – Present', description: `Led key ${role.toLowerCase()} initiatives, boosting team efficiency by 35% and mentoring junior members.` }];
+      state.data.skills = [role, 'Problem Solving', 'Communication', 'Agile / Scrum', 'Project Management', 'Analytics'];
+
+      saveState(); closeAutoModal(); switchTab('builder'); showToast(`Auto-built resume for ${name}!`);
+    }
+
+    function renderResumeHTML(tplId) {
+      const d = state.data;
+      const ac = state.accentColor;
+      const isDark = tplId === 'creative';
+      const isCentered = tplId === 'elegant' || tplId === 'minimal';
+      const isTwoCol = tplId === 'executive' || tplId === 'corporate';
+      const vis = (id) => state.sections.find(s => s.id === id)?.visible;
+
+      const secHTML = (id) => {
+        if (!vis(id)) return '';
+        const h = (t) => `<h3 class="text-[11px] font-bold uppercase tracking-[0.18em] mb-2 pb-1 border-b" style="border-color:${ac};color:${ac}">${t}</h3>`;
+        if (id === 'summary') return `<div class="mb-5">${h('Professional Summary')}<p class="text-[11.5px] leading-[1.6] text-neutral-700">${d.summary}</p></div>`;
+        if (id === 'experience') return `<div class="mb-5">${h('Work Experience')}<div class="space-y-3">${d.experience.map(x => `<div><div class="flex justify-between text-[12.5px] font-semibold"><span>${x.role}</span><span class="text-[10.5px] font-normal text-neutral-500">${x.date}</span></div><div class="flex justify-between text-[11px] mb-1"><span style="color:${ac}" class="font-medium">${x.company}</span><span class="text-neutral-400">${x.location}</span></div><p class="text-[11px] text-neutral-700 leading-[1.5]">${x.description}</p></div>`).join('')}</div></div>`;
+        if (id === 'education') return `<div class="mb-5">${h('Education')}<div class="space-y-2">${d.education.map(x => `<div><div class="flex justify-between text-[12px] font-semibold"><span>${x.degree}</span><span class="text-[10.5px] font-normal text-neutral-500">${x.date}</span></div><div class="text-[11px] text-neutral-600">${x.school} — ${x.location}</div></div>`).join('')}</div></div>`;
+        if (id === 'skills') return `<div class="mb-5">${h('Skills & Expertise')}<div class="flex flex-wrap gap-1.5">${d.skills.map(s => `<span class="text-[10.5px] px-2 py-0.5 rounded border border-neutral-200 bg-neutral-50">${s}</span>`).join('')}</div></div>`;
+        if (id === 'projects') return `<div class="mb-5">${h('Selected Projects')}<div class="space-y-2">${d.projects.map(p => `<div><div class="flex justify-between text-[12px] font-semibold"><span>${p.name}</span><span class="text-[10px] font-normal text-neutral-500">${p.link}</span></div><p class="text-[11px] text-neutral-700">${p.description}</p></div>`).join('')}</div></div>`;
+        return '';
+      };
+
+      const header = vis('personal') ? `
+        <div class="px-10 py-9 ${isDark ? 'text-white' : 'border-b border-neutral-200'} ${isCentered ? 'text-center' : ''}" style="${isDark ? 'background:' + ac : ''}">
+          <div class="flex items-center gap-6 ${isCentered ? 'flex-col' : 'justify-between'}">
+            <div class="flex-1">
+              <h1 class="font-bold tracking-[0.12em] uppercase text-[26px] leading-tight">${d.personal.fullName}</h1>
+              <p class="text-[12.5px] uppercase tracking-[0.2em] mt-1.5 font-medium ${isDark ? 'text-neutral-300' : 'text-neutral-500'}">${d.personal.title}</p>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-[10.5px] ${isCentered ? 'justify-center' : ''} ${isDark ? 'text-neutral-200' : 'text-neutral-600'}">
+                <span>${d.personal.email}</span> • <span>${d.personal.phone}</span> • <span>${d.personal.location}</span>
+              </div>
+            </div>
+            ${d.personal.photo ? `<img src="${d.personal.photo}" class="w-20 h-20 rounded-full object-cover border-2 border-neutral-200" />` : ''}
+          </div>
+        </div>` : '';
+
+      const body = isTwoCol
+        ? `<div class="grid grid-cols-12 gap-8 px-10 py-8"><div class="col-span-4 border-r border-neutral-200 pr-6">${state.sections.filter(s => ['education','skills'].includes(s.id)).map(s => secHTML(s.id)).join('')}</div><div class="col-span-8">${state.sections.filter(s => ['summary','experience','projects'].includes(s.id)).map(s => secHTML(s.id)).join('')}</div></div>`
+        : `<div class="px-10 py-8">${state.sections.filter(s => s.id !== 'personal').map(s => secHTML(s.id)).join('')}</div>`;
+
+      return header + body;
+    }
+
+    function renderPreview() {
+      const area = document.getElementById('resume-print-area');
+      area.className = `bg-white text-neutral-900 shadow-2xl mx-auto overflow-hidden ${state.fontClass}`;
+      area.innerHTML = renderResumeHTML(state.templateId);
+      const heroClone = document.getElementById('hero-preview-clone');
+      if (heroClone) heroClone.innerHTML = `<div class="w-[794px] bg-white text-neutral-900">${renderResumeHTML(state.templateId)}</div>`;
+    }
+
+    function renderSwatches() {
+      document.getElementById('accent-swatches').innerHTML = ACCENTS.map(c =>
+        `<button onclick="changeAccent('${c}')" class="w-6 h-6 rounded-full border ${state.accentColor === c ? 'ring-2 ring-offset-2 ring-black scale-110' : 'border-neutral-300'}" style="background:${c}"></button>`
+      ).join('');
+    }
+
+    function renderTemplatesGrid() {
+      document.getElementById('templates-grid').innerHTML = TEMPLATES.map(t => `
+        <div class="rounded-2xl border ${state.templateId === t.id ? 'border-white' : 'border-white/10'} bg-neutral-900/40 p-4 flex flex-col justify-between">
+          <div>
+            <div class="aspect-[210/270] bg-white rounded-lg overflow-hidden mb-3 pointer-events-none">
+              <div class="origin-top-left scale-[0.3] w-[794px]">${renderResumeHTML(t.id)}</div>
+            </div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-sm font-medium">${t.name}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-neutral-300">${t.category}</span>
+            </div>
+          </div>
+          <button onclick="state.templateId='${t.id}';document.getElementById('select-template').value='${t.id}';switchTab('builder');showToast('Applied ${t.name}')" class="w-full py-2 rounded-lg text-xs font-medium ${state.templateId === t.id ? 'bg-white text-black' : 'bg-white/10 hover:bg-white/20 text-white'}">
+            ${state.templateId === t.id ? 'Selected' : 'Use Template'}
+          </button>
+        </div>`).join('');
+    }
+
+    function renderEditor() {
+      const container = document.getElementById('editor-sections');
+      container.innerHTML = state.sections.map((sec, idx) => {
+        const exp = state.expanded === sec.id;
+        let body = '';
+        if (exp) {
+          if (sec.id === 'personal') {
+            body = `<div class="space-y-3 pt-2">
+              <div class="flex items-center gap-3">
+                <label class="px-3 py-1.5 rounded-lg bg-black text-white text-xs font-medium cursor-pointer hover:bg-neutral-800">
+                  Upload Photo
+                  <input type="file" accept="image/*" class="hidden" onchange="const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{state.data.personal.photo=e.target.result;saveState();renderPreview();showToast('Photo updated');};r.readAsDataURL(f);" />
+                </label>
+                ${state.data.personal.photo ? `<button onclick="state.data.personal.photo='';saveState();renderPreview();" class="text-xs text-red-500 hover:underline">Remove</button>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${['fullName','title','email','phone','location','website'].map(k =>
+                  `<input placeholder="${k}" value="${state.data.personal[k] || ''}" oninput="state.data.personal['${k}']=this.value;saveState();renderPreview()" class="text-xs border border-neutral-200 rounded-lg px-3 py-2" />`
+                ).join('')}
+              </div>
+            </div>`;
+          } else if (sec.id === 'summary') {
+            body = `<textarea rows="3" oninput="state.data.summary=this.value;saveState();renderPreview()" class="w-full text-xs border border-neutral-200 rounded-lg p-2.5 mt-2">${state.data.summary}</textarea>`;
+          } else if (sec.id === 'skills') {
+            body = `<textarea rows="2" oninput="state.data.skills=this.value.split(',').map(s=>s.trim()).filter(Boolean);saveState();renderPreview()" class="w-full text-xs border border-neutral-200 rounded-lg p-2.5 mt-2">${state.data.skills.join(', ')}</textarea>`;
+          } else if (sec.id === 'experience') {
+            body = `<div class="space-y-2 pt-2">${state.data.experience.map((x, i) => `
+              <div class="p-2.5 bg-neutral-50 border border-neutral-200 rounded-lg space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <input value="${x.role}" placeholder="Role" oninput="state.data.experience[${i}].role=this.value;saveState();renderPreview()" class="text-xs bg-white border rounded px-2 py-1" />
+                  <input value="${x.company}" placeholder="Company" oninput="state.data.experience[${i}].company=this.value;saveState();renderPreview()" class="text-xs bg-white border rounded px-2 py-1" />
+                </div>
+                <textarea rows="2" oninput="state.data.experience[${i}].description=this.value;saveState();renderPreview()" class="w-full text-xs bg-white border rounded px-2 py-1">${x.description}</textarea>
+              </div>`).join('')}
+              <button onclick="state.data.experience.push({id:'e'+Date.now(),role:'Role',company:'Company',location:'',date:'2025',description:''});saveState();renderEditor();renderPreview()" class="w-full py-1.5 border border-dashed border-neutral-300 rounded-lg text-xs text-neutral-600">+ Add Experience</button>
+            </div>`;
+          } else if (sec.id === 'education') {
+            body = `<div class="space-y-2 pt-2">${state.data.education.map((x, i) => `
+              <div class="grid grid-cols-2 gap-2 p-2 bg-neutral-50 rounded-lg border border-neutral-200">
+                <input value="${x.degree}" placeholder="Degree" oninput="state.data.education[${i}].degree=this.value;saveState();renderPreview()" class="text-xs bg-white border rounded px-2 py-1" />
+                <input value="${x.school}" placeholder="School" oninput="state.data.education[${i}].school=this.value;saveState();renderPreview()" class="text-xs bg-white border rounded px-2 py-1" />
+              </div>`).join('')}</div>`;
+          } else if (sec.id === 'projects') {
+            body = `<div class="space-y-2 pt-2">${state.data.projects.map((p, i) => `
+              <div class="p-2 bg-neutral-50 rounded-lg border border-neutral-200 space-y-1.5">
+                <input value="${p.name}" placeholder="Project" oninput="state.data.projects[${i}].name=this.value;saveState();renderPreview()" class="w-full text-xs bg-white border rounded px-2 py-1" />
+                <textarea rows="2" oninput="state.data.projects[${i}].description=this.value;saveState();renderPreview()" class="w-full text-xs bg-white border rounded px-2 py-1">${p.description}</textarea>
+              </div>`).join('')}</div>`;
+          }
+        }
+        return `
+          <div class="rounded-xl border border-neutral-200 bg-white overflow-hidden">
+            <div class="flex items-center justify-between p-3.5 cursor-pointer" onclick="state.expanded=state.expanded==='${sec.id}'?null:'${sec.id}';renderEditor()">
+              <span class="text-sm font-medium">${sec.label}</span>
+              <button onclick="event.stopPropagation();state.sections[${idx}].visible=!state.sections[${idx}].visible;saveState();renderEditor();renderPreview()" class="text-xs text-neutral-500 hover:text-black">
+                ${sec.visible ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            ${exp ? `<div class="px-4 pb-4 border-t border-neutral-100">${body}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // Initialize Selects & Views
+    const tplOptions = TEMPLATES.map(t => `<option value="${t.id}">${t.name} — ${t.category}</option>`).join('');
+    document.getElementById('select-template').innerHTML = tplOptions;
+    document.getElementById('auto-template').innerHTML = tplOptions;
+    renderSwatches();
+    renderPreview();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
